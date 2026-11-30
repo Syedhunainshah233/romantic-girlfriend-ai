@@ -1,0 +1,47 @@
+name: Build test APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Android folder generate karo (agar repo mein nahi hai)
+      - name: Generate Android project
+        run: |
+          if [ ! -d android ]; then
+            flutter create --org com.romanticgf --project-name romantic_girlfriend_ai --platforms android .
+          fi
+          # App ka naam (phone par icon ke neeche)
+          sed -i 's/android:label="[^"]*"/android:label="Romantic Girlfriend"/' android/app/src/main/AndroidManifest.xml
+          # Release build ke liye INTERNET permission
+          grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml || \
+            sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
+
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+
+      # GEMINI_API_KEY secret na ho to app Demo mode mein banegi.
+      - name: Build APK
+        run: flutter build apk --release --dart-define=GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: romantic-girlfriend-test-apk
+          path: build/app/outputs/flutter-apk/app-release.apk

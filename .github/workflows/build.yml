@@ -9,7 +9,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: actions/setup-java@v5
         with:
@@ -39,10 +39,13 @@ jobs:
 
       # GEMINI_API_KEY secret na ho to app Demo mode mein banegi.
       - name: Build APK
-        run: >
-          flutter build apk --release
-          --dart-define=GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
-          --dart-define=GEMINI_MODEL=${{ vars.GEMINI_MODEL || 'gemini-flash-latest' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-flash-latest' }}
+        run: |
+          # Key ke aage peeche ki khali jagah / new line hata do
+          KEY="$(printf '%s' "$GEMINI_API_KEY" | tr -d '[:space:]')"
+          flutter build apk --release --dart-define=GEMINI_API_KEY="$KEY" --dart-define=GEMINI_MODEL="$GEMINI_MODEL"
 
       - uses: actions/upload-artifact@v4
         with:

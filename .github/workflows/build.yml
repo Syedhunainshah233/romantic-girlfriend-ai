@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -39,7 +39,10 @@ jobs:
 
       # GEMINI_API_KEY secret na ho to app Demo mode mein banegi.
       - name: Build APK
-        run: flutter build apk --release --dart-define=GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+        run: >
+          flutter build apk --release
+          --dart-define=GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+          --dart-define=GEMINI_MODEL=${{ vars.GEMINI_MODEL || 'gemini-flash-latest' }}
 
       - uses: actions/upload-artifact@v4
         with:

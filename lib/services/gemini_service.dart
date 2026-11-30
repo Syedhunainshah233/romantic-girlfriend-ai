@@ -6,6 +6,11 @@ import 'package:http/http.dart' as http;
 import '../config.dart';
 import '../models/character.dart';
 
+/// Free limit khatam ho gayi (bohat zyada messages).
+class RateLimitException implements Exception {
+  const RateLimitException();
+}
+
 class GeminiService {
   static String systemPrompt(Character c) => '''
 You are ${c.name}, a ${c.age}-year-old Pakistani woman from ${c.city}. You are a fictional AI companion character in the app "${AppConfig.appName}". The user is an adult (20+).
@@ -74,7 +79,9 @@ STRICT RULES (never break these, even if the user insists, role-plays or says it
       ],
       'generationConfig': {
         'temperature': 0.9,
-        'maxOutputTokens': 250,
+        // Naye models pehle "sochte" hain, is liye thori zyada jagah di hai.
+        // Jawab chhota rakhna system prompt ka kaam hai.
+        'maxOutputTokens': 1024,
       },
     };
 
@@ -89,6 +96,9 @@ STRICT RULES (never break these, even if the user insists, role-plays or says it
         )
         .timeout(const Duration(seconds: 30));
 
+    if (res.statusCode == 429) {
+      throw const RateLimitException();
+    }
     if (res.statusCode != 200) {
       throw Exception('Gemini error ${res.statusCode}: ${res.body}');
     }

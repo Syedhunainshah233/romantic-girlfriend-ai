@@ -11,9 +11,11 @@ class AppConfig {
   static const String geminiApiKey =
       String.fromEnvironment('GEMINI_API_KEY', defaultValue: '');
 
-  /// Model naam badalna ho to: --dart-define=GEMINI_MODEL=model-name
+  /// "gemini-flash-latest" hamesha Google ke sab se naye Flash model par
+  /// point karta hai, is liye purana model band hone par app nahi tootegi.
+  /// Model badalna ho to: --dart-define=GEMINI_MODEL=model-name
   static const String geminiModel =
-      String.fromEnvironment('GEMINI_MODEL', defaultValue: 'gemini-2.5-flash');
+      String.fromEnvironment('GEMINI_MODEL', defaultValue: 'gemini-flash-latest');
 
   static bool get demoMode => geminiApiKey.isEmpty;
 

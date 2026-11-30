@@ -85,6 +85,8 @@ class _ChatScreenState extends State<ChatScreen> {
       if (reply.isEmpty || SafetyFilter.check(reply) == SafetyResult.sexual) {
         reply = SafetyFilter.softRefusal(c.name);
       }
+    } on RateLimitException {
+      reply = 'Uff, aaj bohat baatein ho gayi 😅 Thori der baad phir baat karte hain, theek hai?';
     } catch (e) {
       debugPrint('AI error: $e');
       reply = 'Oho, network ka masla lag raha hai 😕 Thori der baad dobara try karo.';
